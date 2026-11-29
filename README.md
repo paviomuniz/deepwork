@@ -8,6 +8,10 @@
 
 An applied deep learning project to adapt **OpenAI Whisper** for **Automatic Speech Recognition (ASR)** on low-resource and oral-first languages using the **BibleTTS** corpus.
 
+## 👥 Team Members
+
+* **Pavio Muniz** — GitHub: [@paviomuniz](https://github.com/paviomuniz)
+
 ---
 
 ## 📖 Background & Motivation
@@ -105,15 +109,33 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 uv pip install -r requirements.txt
 ```
 
-### 3. Launching Notebooks in Antigravity or Jupyter
+### 3. Important Setup Notes
+
+* **Audio Decoding:** Ensure `ffmpeg` is installed on your system (`brew install ffmpeg` on macOS, `apt install ffmpeg` on Linux/Colab) so `librosa` and `gradio` can decode `.flac` and `.wav` files.
+* **Google Colab Compatibility:** If running on Colab, uninstall `torchao` (`pip uninstall -y torchao`) before training to avoid PyTorch/PEFT conflicts (handled automatically in `notebooks/01_whisper_lora_training.ipynb`).
+* **Checkpoints for Live Inference:** Place saved adapters under `checkpoints/lora_raw` and `checkpoints/lora_specaug` (or set `LORA_RAW_REPO` and `LORA_SPECAUG_REPO` environment variables).
+
+### 4. How to Run the Code
 
 ```bash
-# Run Jupyter within the uv-managed environment
-uv run jupyter lab
+# 1. Sanity check (1-batch MVP verification)
+.venv/bin/python -m src.sanity_check
+
+# 2. Train LoRA models (Config B: Raw, Config C: LoRA + SpecAugment)
+.venv/bin/python -m src.train --no-specaug   # Config B (LoRA Raw)
+.venv/bin/python -m src.train                # Config C (LoRA + SpecAugment)
+
+# 3. Run Phase 4 evaluation & T-NEER entity audit
+.venv/bin/python -m src.phase4_eval
+
+# 4. Launch the Interactive 5-Tab Results Showcase (http://localhost:8000)
+python3 -m http.server 8000 --directory showcase
+
+# 5. Launch the Live Gradio Inference App (http://127.0.0.1:7860)
+.venv/bin/python app.py
 ```
 
-
-### 3. Pipeline Flow
+### 5. Pipeline Flow
 
 ```text
 1. Load BibleTTS audio (48 kHz) ──> Resample to 16 kHz mono
